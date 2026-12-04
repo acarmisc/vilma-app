@@ -16,7 +16,9 @@ def _probe_payload(duration="10.123", format_name="mov,mp4", streams=None):
             {"codec_type": "video", "codec_name": "h264", "width": 1920, "height": 1080},
             {"codec_type": "audio", "codec_name": "aac"},
         ]
-    return json.dumps({"format": {"duration": duration, "format_name": format_name}, "streams": streams})
+    return json.dumps(
+        {"format": {"duration": duration, "format_name": format_name}, "streams": streams}
+    )
 
 
 @patch("vilma.media.shutil.which", return_value="/usr/bin/ffprobe")
@@ -48,14 +50,18 @@ def test_probe_url_passthrough(mock_run, mock_which):
 @patch("vilma.media.shutil.which", return_value="/usr/bin/ffprobe")
 @patch("vilma.media.subprocess.run")
 def test_probe_no_audio(mock_run, mock_which):
-    payload = _probe_payload(streams=[{"codec_type": "video", "codec_name": "h264", "width": 640, "height": 480}])
+    payload = _probe_payload(
+        streams=[{"codec_type": "video", "codec_name": "h264", "width": 640, "height": 480}]
+    )
     mock_run.return_value = MagicMock(returncode=0, stdout=payload, stderr="")
     with pytest.raises(media.MediaError, match="no audio track"):
         media.probe("/tmp/noaudio.mp4")
 
 
 @patch("vilma.media.shutil.which", return_value="/usr/bin/ffprobe")
-@patch("vilma.media.subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="ffprobe", timeout=60))
+@patch(
+    "vilma.media.subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="ffprobe", timeout=60)
+)
 def test_probe_timeout(mock_run, mock_which):
     with pytest.raises(media.MediaError, match="timeout reading media"):
         media.probe("/tmp/a.mp4")
@@ -134,7 +140,9 @@ def test_extract_ffmpeg_missing(mock_which):
 
 
 @patch("vilma.media.shutil.which", return_value="/usr/bin/ffmpeg")
-@patch("vilma.media.subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="ffmpeg", timeout=900))
+@patch(
+    "vilma.media.subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="ffmpeg", timeout=900)
+)
 def test_extract_timeout(mock_run, mock_which, tmp_path):
     with pytest.raises(media.MediaError, match="timeout extracting audio"):
         media.extract_audio("/tmp/in.mp4", tmp_dir=tmp_path)
