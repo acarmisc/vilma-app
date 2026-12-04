@@ -1,18 +1,112 @@
 # Vilma
 
-Vilma turns meeting recordings into structured minutes: transcription with speaker diarization, human review, and AI-generated summary.
+Turn meeting recordings into structured minutes — transcription with speaker diarization, human review, and AI-generated summary.
 
-> MIT licensed. Early scaffolding (M0) — see `docs/piano-implementazione.md` for the full plan.
+MIT licensed. See `LICENSE`.
 
-## Quick start (M0)
+## Quick start
 
 ```bash
 pip install -e .
 vilma --help
 vilma version
-vilma serve
+
+# Local dev (no auth on loopback)
+VILMA_STT_API_KEY=sk-or-... VILMA_CHAT_API_KEY=sk-or-... vilma serve
+
+# Or with env file
+cp .env.example .env  # fill in keys
+vilma serve --host 127.0.0.1 --port 8765
 ```
 
-Environment is configured via `VILMA_*` variables (see `VILMA_HOST`, `VILMA_PORT`, `VILMA_DATA_DIR`, `VILMA_TOKEN`, `VILMA_STORAGE`, `S3_*`, `VILMA_STT_*`, `VILMA_CHAT_*`, `VILMA_BUDGET_USD`, `VILMA_RETENTION_DAYS`, …).
+Open http://127.0.0.1:8765
 
-More docs will land in M2.
+### Docker
+
+```bash
+cp .env.example .env
+docker compose up --build
+# http://localhost:8765
+```
+
+## Configuration
+
+All settings via `VILMA_*` environment variables (or `.env`). See `.env.example` for the full list.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `VILMA_HOST` | `127.0.0.1` | Bind host |
+| `VILMA_PORT` | `8765` | Bind port |
+| `VILMA_DATA_DIR` | `./data` | Data directory (DB + local storage) |
+| `VILMA_TOKEN` | _(empty)_ | Bearer token for `Authorization: Bearer …` — required when `VILMA_HOST` is not loopback (auto-generated if missing) |
+| `VILMA_STORAGE` | `local` | `local` or `s3` |
+| `S3_BUCKET` | _(empty)_ | S3 bucket (when `VILMA_STORAGE=s3`) |
+| `S3_PREFIX` | `runs` | Key prefix |
+| `S3_ENDPOINT_URL` | _(empty)_ | Custom S3 endpoint (MinIO, R2, etc.) |
+| `S3_REGION` | `auto` | S3 region |
+| `S3_ACCESS_KEY_ID` | _(empty)_ | S3 access key |
+| `S3_SECRET_ACCESS_KEY` | _(empty)_ | S3 secret key |
+| `VILMA_STT_BASE_URL` | `https://openrouter.ai/api/v1` | STT API base URL (OpenAI-compatible) |
+| `VILMA_STT_API_KEY` | _(empty)_ | STT API key |
+| `VILMA_STT_MODEL` | `microsoft/mai-transcribe-2.5` | STT model |
+| `VILMA_CHAT_BASE_URL` | `https://openrouter.ai/api/v1` | Chat completions base URL |
+| `VILMA_CHAT_API_KEY` | _(empty)_ | Chat API key |
+| `VILMA_CHAT_MODEL` | _(empty)_ | Chat model |
+| `VILMA_API_KEY` | _(empty)_ | Fallback key if STT/CHAT keys are empty (also reads `OPENAI_API_KEY`) |
+| `VILMA_BUDGET_USD` | `0` | Budget cap in USD (`0` = unlimited) |
+| `VILMA_RETENTION_DAYS` | `0` | Days to keep runs (`0` = forever) |
+| `VILMA_MAX_UPLOAD_BYTES` | `2000000000` | Max upload size |
+| `VILMA_MAX_MEDIA_SECONDS` | `7200` | Max media duration |
+| `VILMA_MAX_CONCURRENT_JOBS` | `2` | Max concurrent transcription/summary jobs |
+| `VILMA_UI_LANG` | `auto` | UI language |
+| `VILMA_MINUTES_LANG` | `auto` | Minutes output language |
+
+Provider keys can point to any OpenAI-compatible endpoint (OpenRouter, OpenAI, Groq, etc.).
+
+## Usage
+
+1. **Upload** a recording (any ffmpeg-decodable format: mp4, mov, mkv, webm, mp3, m4a, wav, ogg, flac…).
+2. **Transcribe** — runs STT with diarization, then review speakers and correct attributions.
+3. **Summarize** — generates structured minutes (summary, decisions, actions, open questions) with export to Markdown/JSON/TXT/SRT/VTT.
+
+API docs are served at `GET /` (web UI) and `GET /api/status`, `GET /api/preflight`.
+
+### API overview
+
+- `GET /healthz`, `GET /readyz`
+- `GET /api/status`, `GET /api/preflight`
+- `POST /api/runs`, `GET /api/runs?limit&offset&q`, `GET /api/runs/{id}`, `DELETE /api/runs/{id}`, `PATCH /api/runs/{id}`
+- `PUT /api/runs/{id}/upload`
+- `POST /api/runs/{id}/transcribe`, `GET /api/runs/{id}/transcript`
+- `PUT /api/runs/{id}/review` (also `PUT /api/runs/{id}/attributions`)
+- `POST /api/runs/{id}/summarize`
+- `GET /api/runs/{id}/minutes`, `GET /api/runs/{id}/minutes.md`
+- `GET /api/runs/{id}/transcript.json`, `GET /api/runs/{id}/transcript.txt`, `GET /api/runs/{id}/transcript.srt`, `GET /api/runs/{id}/transcript.vtt`
+- `GET /api/runs/{id}/media` (local: FileResponse with Range; S3: redirect to presigned URL)
+
+Authentication: `Authorization: Bearer <VILMA_TOKEN>` on all `/api/*` except `/`, `/healthz`, `/api/status` (loopback bypasses auth).
+
+## Architecture
+
+```
+vilma/
+  app.py        FastAPI — routes, lifespan, middleware, static
+  config.py     VILMA_* env config
+  store.py      SQLite (runs, revisions, ledger, jobs)
+  storage/      local + S3 backends
+  media.py      ffprobe / ffmpeg helpers
+  providers.py  OpenAI-compatible STT + chat
+  transcripts.py transcript normalization
+  summarizer.py  chunked summarization + markdown
+  jobs.py       in-process job runner (STT + summary)
+  auth.py       Bearer token / loopback bypass
+  obs.py        health checks
+  cli.py        vilma serve / version
+  static/       vanilla JS UI
+```
+
+Privacy: audio leaves the machine only if you configure an external STT provider.
+
+## License
+
+MIT — see `LICENSE`.

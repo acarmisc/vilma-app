@@ -1,0 +1,6 @@
+services:
+  vilma:
+    build: .
+    ports: ["8765:8765"]
+    volumes: ["./data:/data"]
+    env_file: [.env]

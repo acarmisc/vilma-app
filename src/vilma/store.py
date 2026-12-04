@@ -377,7 +377,7 @@ def budget_used() -> float:
 def budget_summary(limit_usd: float) -> dict[str, float]:
     used = round(budget_used(), 4)
     if limit_usd == 0:
-        return {"limit_usd": 0, "used_usd": used, "remaining_usd": float("inf")}
+        return {"limit_usd": 0, "used_usd": used, "remaining_usd": None}
     return {
         "limit_usd": round(limit_usd, 4),
         "used_usd": used,

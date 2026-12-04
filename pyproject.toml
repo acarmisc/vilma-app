@@ -15,6 +15,9 @@ dependencies = [
 ]
 keywords = ["transcription", "minutes", "meeting", "openrouter"]
 
+[dependency-groups]
+dev = ["httpx>=0.28", "pytest>=8.3", "ruff>=0.11"]
+
 [project.optional-dependencies]
 s3 = ["boto3>=1.42"]
 
