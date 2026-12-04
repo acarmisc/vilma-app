@@ -1,6 +1,26 @@
 services:
   vilma:
     build: .
-    ports: ["8765:8765"]
-    volumes: ["./data:/data"]
+    image: ghcr.io/acarmisc/vilma-app:latest
     env_file: [.env]
+    environment:
+      VILMA_DATA_DIR: /data
+      # VILMA_OIDC_ISSUER: https://example.com
+      # VILMA_OIDC_AUDIENCE: vilma
+    volumes:
+      - vilma-data:/data
+    ports:
+      - "8765:8765"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  vilma-data:
+
+# Dev override: create docker-compose.override.yml (gitignored) to add e.g.:
+#   volumes: ["./src:/app/src"]  or extra env. See README.

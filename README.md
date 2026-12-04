@@ -4,30 +4,26 @@ Turn meeting recordings into structured minutes — transcription with speaker d
 
 MIT licensed. See `LICENSE`.
 
-## Quick start
+## Run
 
 ```bash
-pip install -e .
-vilma --help
-vilma version
+# 1) configure (once)
+cp .env.example .env   # fill at least VILMA_API_KEY (or VILMA_STT_API_KEY / VILMA_CHAT_API_KEY)
 
-# Local dev (no auth on loopback)
-VILMA_STT_API_KEY=sk-or-... VILMA_CHAT_API_KEY=sk-or-... vilma serve
+# 2) run
+docker compose up -d --build
+# -> http://localhost:8765/healthz
 
-# Or with env file
-cp .env.example .env  # fill in keys
-vilma serve --host 127.0.0.1 --port 8765
+# dev (hot-reload, no docker):
+uv run vilma serve
+# -> http://127.0.0.1:8765
 ```
 
-Open http://127.0.0.1:8765
+`docker compose up` uses the named volume `vilma-data` for persistence. For local dev overrides (e.g. mount source), create `docker-compose.override.yml` (gitignored) — see `docker-compose.yml` comment.
 
-### Docker
+Validate compose without building: `docker compose config 2>&1 | head -30`
 
-```bash
-cp .env.example .env
-docker compose up --build
-# http://localhost:8765
-```
+Prebuilt image (upcoming): `ghcr.io/acarmisc/vilma-app:latest` — `docker pull ghcr.io/acarmisc/vilma-app:latest` then `docker compose up -d` (compose already references it; local `build:` takes precedence when you build).
 
 ## Configuration
 
