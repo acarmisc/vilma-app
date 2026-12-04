@@ -1,0 +1,275 @@
+<mxfile host="app.diagrams.net" version="26.0.0">
+  <diagram id="vilma-arch" name="Architecture">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- HEADER -->
+        <mxCell id="hdr-bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1a1a1a;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1600" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr-title" value="&lt;div style='color:#ffd43b; font-size:20px; font-weight:800; letter-spacing:0.5px;'&gt;VILMA&lt;/div&gt;&lt;div style='color:#fff; font-size:10px; letter-spacing:2px; margin-top:1px;'&gt;ARCHITECTURE v1 &amp;nbsp;·&amp;nbsp; single binary &amp;nbsp;·&amp;nbsp; SQLite &amp;nbsp;·&amp;nbsp; docker compose up&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=20;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="500" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr-right" value="&lt;div style='color:#888; font-size:9px; text-align:right; padding-right:20px;'&gt;no Temporal &amp;nbsp;·&amp;nbsp; no gateway &amp;nbsp;·&amp;nbsp; BYO API key&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;align=right;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="0" width="500" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- LANE: CLIENT -->
+        <mxCell id="lane-client" value="CLIENT" style="swimlane;horizontal=0;startSize=24;swimlaneLine=0;fillColor=#fffde7;strokeColor=#1a1a1a;strokeWidth=2;fontStyle=1;fontSize=10;fontColor=#1a1a1a;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="56" width="1600" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" value="&lt;b&gt;Browser&lt;/b&gt;&lt;br&gt;&lt;font color='#666' style='font-size:9px'&gt;vanilla JS · no build&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;neobrutal · i18n&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=2;shadow=1;fontSize=11;" vertex="1" parent="lane-client">
+          <mxGeometry x="40" y="24" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cli" value="&lt;b&gt;CLI&lt;/b&gt; &lt;font color='#888' style='font-size:10px'&gt;vilma&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;serve · version&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=11;" vertex="1" parent="lane-client">
+          <mxGeometry x="230" y="28" width="140" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="&lt;b&gt;User&lt;/b&gt; &lt;font color='#666' style='font-size:9px'&gt;single / small team&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;BYO key or local model&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffd43b;strokeColor=#1a1a1a;strokeWidth=2;fontSize=11;" vertex="1" parent="lane-client">
+          <mxGeometry x="1360" y="24" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="feat-upload" value="upload" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-client">
+          <mxGeometry x="450" y="20" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="feat-review" value="review" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-client">
+          <mxGeometry x="570" y="20" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="feat-player" value="player" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-client">
+          <mxGeometry x="690" y="20" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="feat-export" value="export" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-client">
+          <mxGeometry x="810" y="20" width="100" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- LANE: API -->
+        <mxCell id="lane-api" value="VILMA — API  (vilma/app.py)" style="swimlane;horizontal=0;startSize=24;swimlaneLine=0;fillColor=#e8f5e9;strokeColor=#1a1a1a;strokeWidth=2;fontStyle=1;fontSize=10;fontColor=#1a1a1a;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="156" width="1600" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="fastapi" value="&lt;b&gt;FastAPI&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#555'&gt;CSP · Host check · Bearer auth&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=2;shadow=1;fontSize=11;" vertex="1" parent="lane-api">
+          <mxGeometry x="40" y="28" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" value="&lt;b&gt;auth.py&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;VILMA_TOKEN required&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;loopback bypass&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-api">
+          <mxGeometry x="230" y="24" width="150" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="routes" value="&lt;b&gt;API&lt;/b&gt; &lt;font color='#888' style='font-size:9px'&gt;/api/*&lt;/font&gt;&lt;br&gt;&lt;div style='text-align:left; padding-left:8px; font-size:9px; line-height:1.6'&gt;POST /runs · PUT /upload&lt;br&gt;POST /transcribe · PUT /review&lt;br&gt;POST /summarize · GET /minutes&lt;br&gt;GET /transcript.* · GET /media&lt;br&gt;DELETE / PATCH /runs/{id}&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=2;fontSize=10;align=left;" vertex="1" parent="lane-api">
+          <mxGeometry x="410" y="14" width="180" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="config" value="&lt;b&gt;config.py&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;VILMA_* · frozen&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;no default secrets&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-api">
+          <mxGeometry x="620" y="14" width="150" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="schemas" value="&lt;b&gt;schemas.py&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;RunCreate · Minutes&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;any container · BCP-47&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-api">
+          <mxGeometry x="620" y="78" width="150" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="removed" value="&lt;span style='text-decoration:line-through; color:#c00; font-size:9px;'&gt;Temporal · LiteLLM&lt;/span&gt;&lt;br&gt;&lt;font color='#888' style='font-size:9px'&gt;removed&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff0f0;strokeColor=#c0392b;strokeWidth=1;dashed=1;fontSize=9;" vertex="1" parent="lane-api">
+          <mxGeometry x="820" y="36" width="160" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- LANE: CORE -->
+        <mxCell id="lane-core" value="CORE — Media · Providers · Jobs" style="swimlane;horizontal=0;startSize=24;swimlaneLine=0;fillColor=#e3f2fd;strokeColor=#1a1a1a;strokeWidth=2;fontStyle=1;fontSize=10;fontColor=#1a1a1a;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="306" width="1600" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="jobs" value="&lt;b&gt;jobs.py&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;in-process runner&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#555'&gt;SQLite queue · semaphore&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=2;shadow=1;fontSize=10;" vertex="1" parent="lane-core">
+          <mxGeometry x="40" y="24" width="160" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="media" value="&lt;b&gt;media.py&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;ffprobe · ffmpeg&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;mono 16kHz · 24 kbps&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-core">
+          <mxGeometry x="230" y="24" width="150" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="transcripts" value="&lt;b&gt;transcripts.py&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;normalize · SPEAKER_01&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;import VTT/SRT/TXT&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-core">
+          <mxGeometry x="410" y="24" width="160" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="providers" value="&lt;b&gt;providers.py&lt;/b&gt; ★&lt;br&gt;&lt;font style='font-size:9px' color='#1a6b3c'&gt;direct OpenAI-compatible&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;/audio/transcriptions · /chat/completions&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;retry 429/5xx ×4&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2e7d32;strokeWidth=3;fontSize=10;" vertex="1" parent="lane-core">
+          <mxGeometry x="600" y="16" width="210" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="summarizer" value="&lt;b&gt;summarizer.py&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;chunk + map-reduce&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#666'&gt;filter_evidence&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-core">
+          <mxGeometry x="840" y="24" width="160" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="external" value="&lt;b&gt;OpenRouter&lt;/b&gt; &lt;font color='#888' style='font-size:9px'&gt;default&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;+ OpenAI · Groq · Ollama&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#1a1a1a;strokeWidth=1;dashed=1;fontSize=10;" vertex="1" parent="lane-core">
+          <mxGeometry x="1040" y="36" width="180" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- LANE: DATA -->
+        <mxCell id="lane-data" value="DATA  — SQLite · zero external infra" style="swimlane;horizontal=0;startSize=24;swimlaneLine=0;fillColor=#fff3e0;strokeColor=#1a1a1a;strokeWidth=2;fontStyle=1;fontSize=10;fontColor=#1a1a1a;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="506" width="1600" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" value="&lt;b&gt;storage/&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;&lt;b&gt;local&lt;/b&gt; VILMA_DATA_DIR ★&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;s3 via S3_ENDPOINT_URL&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2e7d32;strokeWidth=2;fontSize=10;" vertex="1" parent="lane-data">
+          <mxGeometry x="40" y="24" width="170" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sqlite" value="&lt;b&gt;SQLite&lt;/b&gt; &lt;font color='#888' style='font-size:9px'&gt;WAL&lt;/font&gt;&lt;br&gt;&lt;div style='text-align:left; padding-left:8px; font-size:9px; line-height:1.5'&gt;&lt;b&gt;runs&lt;/b&gt; · status · media_ref · review_json&lt;br&gt;&lt;b&gt;jobs&lt;/b&gt; · kind · status · attempt&lt;br&gt;&lt;b&gt;ledger&lt;/b&gt; · budget (BEGIN IMMEDIATE)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=2;shadow=1;fontSize=10;align=left;" vertex="1" parent="lane-data">
+          <mxGeometry x="240" y="16" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="states" value="&lt;div style='font-size:10px; text-align:center; line-height:1.8'&gt;&lt;span style='background:#e3f2fd; padding:2px 8px; border-radius:4px; border:1px solid #90caf9;'&gt;UPLOADING&lt;/span&gt; → &lt;span style='background:#fff3e0; padding:2px 8px; border-radius:4px; border:1px solid #ffcc80;'&gt;VALIDATING&lt;/span&gt; → &lt;span style='background:#fff8dc; padding:2px 8px; border-radius:4px; border:1px solid #ffd54f;'&gt;TRANSCRIBING&lt;/span&gt; → &lt;span style='background:#e8f5e9; padding:2px 8px; border-radius:4px; border:1px solid #a5d6a7;'&gt;REVIEW_READY&lt;/span&gt; → &lt;span style='background:#1a1a1a; color:#ffd43b; padding:2px 8px; border-radius:4px;'&gt;COMPLETED&lt;/span&gt;&lt;br&gt;&lt;span style='background:#ffeaea; padding:2px 8px; border-radius:4px; border:1px solid #ef9a9a;'&gt;FAILED&lt;/span&gt; &amp;nbsp; &lt;span style='background:#f5f5f5; padding:2px 8px; border-radius:4px; border:1px solid #ccc;'&gt;EXPIRED&lt;/span&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-data">
+          <mxGeometry x="500" y="24" width="500" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="principle" value="&lt;font style='font-size:9px' color='#555'&gt;minutes only after explicit review&lt;/font&gt;" style="text;html=1;whiteSpace=wrap;fontSize=9;" vertex="1" parent="lane-data">
+          <mxGeometry x="540" y="90" width="420" height="16" as="geometry" />
+        </mxCell>
+
+        <!-- LANE: DEPLOY -->
+        <mxCell id="lane-deploy" value="DEPLOY" style="swimlane;horizontal=0;startSize=24;swimlaneLine=0;fillColor=#f3e5f5;strokeColor=#1a1a1a;strokeWidth=2;fontStyle=1;fontSize=10;fontColor=#1a1a1a;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="666" width="1600" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="docker" value="&lt;b&gt;Docker&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;python:3.12-slim + ffmpeg&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-deploy">
+          <mxGeometry x="40" y="24" width="150" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="compose" value="&lt;b&gt;compose&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;docker compose up&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-deploy">
+          <mxGeometry x="210" y="24" width="140" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="ci" value="&lt;b&gt;CI&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;ruff · pytest · PyPI + GHCR&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-deploy">
+          <mxGeometry x="370" y="24" width="170" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="security" value="&lt;b&gt;Security&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;VILMA_TOKEN on non-loopback&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff0f0;strokeColor=#c0392b;strokeWidth=1;fontSize=10;" vertex="1" parent="lane-deploy">
+          <mxGeometry x="560" y="24" width="170" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="milestones" value="&lt;div style='font-size:9px; line-height:1.5; text-align:left; padding-left:6px'&gt;&lt;b&gt;M0&lt;/b&gt; scaffold &lt;font color='#888'&gt;0.5–1d&lt;/font&gt; &amp;nbsp;&lt;b&gt;M1&lt;/b&gt; core &lt;font color='#888'&gt;4–6d&lt;/font&gt; &amp;nbsp;&lt;b&gt;M2&lt;/b&gt; release &lt;font color='#888'&gt;3–4d&lt;/font&gt; &amp;nbsp;&lt;b&gt;M3&lt;/b&gt; v1.0.0 &lt;font color='#888'&gt;2–3d&lt;/font&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=9;" vertex="1" parent="lane-deploy">
+          <mxGeometry x="750" y="24" width="340" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- EDGES -->
+        <mxCell id="e-browser-api" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1.5;endArrow=block;rounded=1;" edge="1" source="browser" target="fastapi" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-fastapi-auth" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#e65100;strokeWidth=1;dashed=1;endArrow=block;rounded=1;" edge="1" source="auth" target="fastapi" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-api-jobs" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1.5;endArrow=block;rounded=1;" edge="1" source="fastapi" target="jobs" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-jobs-media" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1;endArrow=block;rounded=1;" edge="1" source="jobs" target="media" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-media-transcripts" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1;endArrow=block;rounded=1;" edge="1" source="media" target="transcripts" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-transcripts-providers" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1.5;endArrow=block;rounded=1;" edge="1" source="transcripts" target="providers" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-providers-ext" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2e7d32;strokeWidth=1.5;dashed=1;endArrow=block;rounded=1;" edge="1" source="providers" target="external" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-providers-summarizer" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1;endArrow=block;rounded=1;" edge="1" source="providers" target="summarizer" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-api-storage" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#e65100;strokeWidth=1.5;endArrow=block;rounded=1;" edge="1" source="fastapi" target="storage" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-api-sqlite" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1.5;endArrow=block;rounded=1;" edge="1" source="fastapi" target="sqlite" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-jobs-sqlite" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1;dashed=1;endArrow=block;rounded=1;" edge="1" source="jobs" target="sqlite" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- LEGEND + FOOTER -->
+        <mxCell id="legend" value="&lt;div style='font-size:8px; color:#888; text-align:center;'&gt;&lt;span style='background:#e8f5e9; border:1.5px solid #2e7d32; padding:2px 8px; border-radius:4px;'&gt;★ default&lt;/span&gt; &amp;nbsp;&lt;span style='background:#fff; border:1.5px solid #1a1a1a; padding:2px 8px; border-radius:4px;'&gt;core&lt;/span&gt; &amp;nbsp;&lt;span style='background:#fff8e1; border:1px solid #1a1a1a; padding:2px 8px; border-radius:4px; border-style:dashed;'&gt;config&lt;/span&gt; &amp;nbsp;&lt;span style='border:1px dashed #888; padding:2px 8px; border-radius:4px;'&gt;external&lt;/span&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;align=center;" vertex="1" parent="1">
+          <mxGeometry x="0" y="784" width="1600" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="&lt;div style='color:#aaa; font-size:8px; text-align:center;'&gt;Out of scope v1: &amp;nbsp; multi-tenant &amp;nbsp;·&amp;nbsp; Teams / Zoom / Drive &amp;nbsp;·&amp;nbsp; live transcription &amp;nbsp;·&amp;nbsp; Postgres &amp;nbsp;·&amp;nbsp; local STT&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;align=center;" vertex="1" parent="1">
+          <mxGeometry x="0" y="804" width="1600" height="16" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="vilma-flow" name="Flow">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="f-hdr-bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1a1a1a;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1600" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="f-hdr-title" value="&lt;div style='color:#ffd43b; font-size:20px; font-weight:800;'&gt;VILMA&lt;/div&gt;&lt;div style='color:#fff; font-size:10px; letter-spacing:2px; margin-top:1px;'&gt;RUN LIFECYCLE &amp;nbsp;·&amp;nbsp; upload → transcript → review → minutes&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=20;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="600" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="f-hdr-right" value="&lt;div style='color:#888; font-size:9px; text-align:right; padding-right:20px;'&gt;review is mandatory · every transition is a tracked job&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;align=right;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="0" width="600" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- 5 steps -->
+        <mxCell id="f-upload" value="&lt;b&gt;1 · UPLOAD&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;POST /api/runs&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;any ffmpeg container&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;→ upload URL&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1a1a1a;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="180" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f-transcribe" value="&lt;b&gt;2 · TRANSCRIBE&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;POST /transcribe&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;ffmpeg 24k mono → STT&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#2e7d32'&gt;retry 429/5xx ×4&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8dc;strokeColor=#1a1a1a;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="90" width="190" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f-review" value="&lt;b&gt;3 · REVIEW&lt;/b&gt; &lt;font color='#c62828' style='font-size:9px'&gt;● required&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;PUT /review&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;rename speakers · fix text&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#c62828;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="570" y="90" width="190" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f-minutes" value="&lt;b&gt;4 · MINUTES&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;POST /summarize&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;chunk + map-reduce → markdown&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#1a1a1a;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="840" y="90" width="190" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f-done" value="&lt;b&gt;5 · DONE&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;GET /minutes.md · /transcript.*&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px' color='#888'&gt;md · json · srt · vtt + media&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1a1a1a;strokeColor=#ffd43b;strokeWidth=2;fontSize=11;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="90" width="190" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- States row -->
+        <mxCell id="f-s-uploading" value="UPLOADING" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#90caf9;strokeWidth=1;fontSize=9;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="210" width="140" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="f-s-validating" value="VALIDATING → TRANSCRIBING" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8dc;strokeColor=#ffd54f;strokeWidth=1;fontSize=9;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="210" width="190" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="f-s-reviewready" value="REVIEW_READY" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#a5d6a7;strokeWidth=1;fontSize=9;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="590" y="210" width="150" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="f-s-completed" value="COMPLETED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1a1a1a;strokeColor=#ffd43b;strokeWidth=1;fontSize=9;fontStyle=1;fontColor=#ffd43b;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="210" width="150" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- Error branch -->
+        <mxCell id="f-failed" value="&lt;b&gt;FAILED&lt;/b&gt; &lt;font color='#888' style='font-size:8px'&gt;error code, no retry on 4xx&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffeaea;strokeColor=#e57373;strokeWidth=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="300" y="300" width="210" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="f-expired" value="&lt;b&gt;EXPIRED&lt;/b&gt; &lt;font color='#888' style='font-size:8px'&gt;retention / delete&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#bbb;strokeWidth=1;dashed=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="540" y="300" width="190" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- Extras -->
+        <mxCell id="f-import" value="&lt;b&gt;POST /imports&lt;/b&gt; &lt;font color='#888' style='font-size:8px'&gt;(M2)&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;VTT / SRT / TXT → REVIEW_READY&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7b1fa2;strokeWidth=1;dashed=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="380" width="210" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="f-delete" value="&lt;b&gt;DELETE / PATCH&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;metadata &amp;amp; cleanup&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="280" y="380" width="170" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="f-budget" value="&lt;b&gt;Budget&lt;/b&gt; &lt;font color='#888' style='font-size:9px'&gt;BEGIN IMMEDIATE&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px'&gt;usage.cost or USD table&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="480" y="380" width="180" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="f-search" value="&lt;b&gt;GET /runs&lt;/b&gt; &lt;font style='font-size:9px'&gt;?limit &amp;amp; offset &amp;amp; q&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="690" y="380" width="170" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows main -->
+        <mxCell id="f-e1" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1.5;endArrow=block;rounded=1;" edge="1" source="f-upload" target="f-transcribe" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f-e2" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1.5;endArrow=block;rounded=1;" edge="1" source="f-transcribe" target="f-review" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f-e3" value="human gate" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#c62828;strokeWidth=1.5;endArrow=block;rounded=1;dashed=1;fontSize=9;fontColor=#c62828;" edge="1" source="f-review" target="f-minutes" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f-e4" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1a1a1a;strokeWidth=1.5;endArrow=block;rounded=1;" edge="1" source="f-minutes" target="f-done" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f-e-fail" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#e57373;strokeWidth=1;dashed=1;endArrow=block;rounded=1;" edge="1" source="f-transcribe" target="f-failed" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f-e-expire" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#bbb;strokeWidth=1;dashed=1;endArrow=block;rounded=1;" edge="1" source="f-failed" target="f-expired" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f-e-import" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#7b1fa2;strokeWidth=1;dashed=1;endArrow=block;rounded=1;" edge="1" source="f-import" target="f-review" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Footer -->
+        <mxCell id="f-footer" value="&lt;div style='color:#aaa; font-size:8px; text-align:center;'&gt;audio: ffmpeg -vn -ac 1 -ar 16000 -b:a 24k &amp;nbsp;·&amp;nbsp; ~10.8 MB/h &amp;nbsp;·&amp;nbsp; verified PoC 03/12/2026: 61m 16s → 300 segments · 5 speakers · $0.102 STT&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;align=center;" vertex="1" parent="1">
+          <mxGeometry x="0" y="450" width="1600" height="16" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
