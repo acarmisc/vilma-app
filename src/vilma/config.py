@@ -50,6 +50,11 @@ def _normalize_yaml_key(k: str) -> str:
 
 def _load_vilma_yaml() -> None:
     """Load flat vilma.yaml if present. Env vars always win (only set missing keys)."""
+    # When VILMA_TESTING is set, only load yaml if VILMA_ALLOW_YAML_IN_TESTS is also set
+    # (lets the dedicated yaml tests run, but keeps the rest of the suite isolated).
+    testing = os.environ.get("VILMA_TESTING", "").strip().lower() in {"1", "true", "yes", "on"}
+    if testing and not os.environ.get("VILMA_ALLOW_YAML_IN_TESTS", "").strip():
+        return
     candidates: list[Path] = []
     explicit = os.environ.get("VILMA_CONFIG", "").strip()
     if explicit:
@@ -96,6 +101,9 @@ def _load_vilma_yaml() -> None:
 
 
 def _load_dotenv() -> None:
+    testing = os.environ.get("VILMA_TESTING", "").strip().lower() in {"1", "true", "yes", "on"}
+    if testing and not os.environ.get("VILMA_ALLOW_YAML_IN_TESTS", "").strip():
+        return
     # Prefer python-dotenv if available, fallback to manual parser.
     try:
         from dotenv import load_dotenv  # type: ignore

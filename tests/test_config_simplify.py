@@ -201,6 +201,7 @@ def test_storage_url_property(tmp_path, monkeypatch):
 
 
 def test_vilma_yaml_loading_and_env_wins(tmp_path, monkeypatch):
+    monkeypatch.setenv("VILMA_ALLOW_YAML_IN_TESTS", "1")
     pytest.importorskip("yaml")
     _clean_env(monkeypatch, tmp_path)
     yaml_path = tmp_path / "vilma.yaml"
@@ -232,6 +233,7 @@ def test_vilma_yaml_loading_and_env_wins(tmp_path, monkeypatch):
 
 
 def test_vilma_yaml_kebab_case(tmp_path, monkeypatch):
+    monkeypatch.setenv("VILMA_ALLOW_YAML_IN_TESTS", "1")
     pytest.importorskip("yaml")
     _clean_env(monkeypatch, tmp_path)
     yaml_path = tmp_path / "vilma.yaml"
@@ -245,6 +247,7 @@ def test_vilma_yaml_kebab_case(tmp_path, monkeypatch):
 
 
 def test_vilma_yaml_via_data_dir(tmp_path, monkeypatch):
+    monkeypatch.setenv("VILMA_ALLOW_YAML_IN_TESTS", "1")
     pytest.importorskip("yaml")
     _clean_env(monkeypatch, tmp_path)
     # Use DATA_DIR/vilma.yaml lookup (no VILMA_CONFIG)
