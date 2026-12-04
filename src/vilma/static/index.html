@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Vilma — Meeting Minutes</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">V</span>
+      <div>
+        <h1>Vilma</h1>
+        <p data-i18n="brand.subtitle">Meeting minutes — transcription · review · summary</p>
+      </div>
+    </div>
+    <div id="global-status" class="status-strip" aria-live="polite"></div>
+  </header>
+
+  <main class="layout">
+    <aside class="rail">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="upload.title">New recording</h2>
+          <span class="tag">MP4 · Audio</span>
+        </div>
+        <form id="upload-form">
+          <label class="drop" id="dropzone">
+            <input id="file" class="sr-only" type="file" accept="video/mp4,video/*,audio/*">
+            <span class="drop-mark" aria-hidden="true">＋</span>
+            <strong id="file-label" data-i18n="upload.drop">Drop a recording here or click to browse</strong>
+            <span class="hint" data-i18n="upload.hint">or drag and drop · max 2 GB</span>
+          </label>
+          <label data-i18n="upload.language">Language
+            <select id="language">
+              <option value="auto">Auto IT/EN</option>
+              <option value="it">Italiano</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label data-i18n="upload.meeting_date">Meeting date
+            <input id="meeting-date" type="date">
+          </label>
+          <label data-i18n="upload.title_label">Title
+            <input id="title" type="text" maxlength="160" placeholder="Optional">
+          </label>
+          <button id="upload-button" class="primary" type="submit" disabled data-i18n="upload.cta">Upload &amp; transcribe</button>
+          <progress id="upload-progress" max="100" value="0" aria-label="Upload progress" hidden></progress>
+          <p id="upload-status" class="hint" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel runs-panel">
+        <div class="panel-head">
+          <h2 data-i18n="runs.title">Runs</h2>
+          <button id="refresh-runs" class="ghost" type="button" data-i18n="runs.refresh">Refresh</button>
+        </div>
+        <div class="runs-search-wrap">
+          <input id="run-search" type="search" placeholder="Search runs…" aria-label="Search runs" data-i18n-placeholder="runs.search">
+        </div>
+        <div id="runs" class="runs" aria-live="polite"></div>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div id="empty-state" class="empty">
+        <p class="eyebrow" data-i18n="empty.eyebrow">Private archive</p>
+        <h2 data-i18n="empty.title">Upload a recording.</h2>
+        <p data-i18n="empty.body">The transcript stays editable before summarization. Minutes are generated only after your confirmation.</p>
+      </div>
+
+      <article id="run-view" hidden>
+        <header class="run-head">
+          <div>
+            <p class="eyebrow" id="run-status"></p>
+            <h2 id="run-title">Run</h2>
+            <p id="run-meta" class="meta"></p>
+          </div>
+          <div class="run-actions">
+            <button id="refresh-run" class="ghost" type="button" data-i18n="runs.refresh">Refresh</button>
+          </div>
+        </header>
+
+        <div id="run-alert" class="alert" hidden role="alert"></div>
+        <progress id="run-progress" max="100" value="0" aria-label="Processing progress" hidden></progress>
+
+        <section id="transcript-stage" class="stage" hidden>
+          <div class="stage-head">
+            <div>
+              <p class="eyebrow" data-i18n="transcript.eyebrow">Partial result</p>
+              <h3 data-i18n="transcript.title">Transcript &amp; speakers</h3>
+            </div>
+            <span id="review-badge" class="tag"></span>
+          </div>
+
+          <div class="downloads" id="transcript-downloads">
+            <a id="dl-transcript-json" class="chip" href="#">JSON</a>
+            <a id="dl-transcript-txt" class="chip" href="#">TXT</a>
+            <a id="dl-transcript-srt" class="chip" href="#">SRT</a>
+            <a id="dl-transcript-vtt" class="chip" href="#">VTT</a>
+          </div>
+
+          <div class="review-grid">
+            <div class="media-column">
+              <video id="player" controls preload="metadata"></video>
+              <audio id="audio-player" controls preload="metadata" hidden></audio>
+              <p class="hint" data-i18n="transcript.player_hint">Click a timestamp or reference to jump to that point.</p>
+            </div>
+            <div class="speaker-column">
+              <h4 data-i18n="transcript.speakers">Speaker names</h4>
+              <div id="speaker-map"></div>
+              <button id="save-review" class="primary" type="button" data-i18n="transcript.save">Save revision</button>
+              <p id="review-hint" class="hint" data-i18n="transcript.hint">Edits do not affect the original file.</p>
+            </div>
+          </div>
+
+          <div class="segments-head">
+            <h4 data-i18n="transcript.segments">Segments</h4>
+            <span id="segment-count" class="hint"></span>
+          </div>
+          <div id="segments" class="segments"></div>
+
+          <div class="approve-bar">
+            <div>
+              <strong data-i18n="transcript.approve_title">Ready for minutes?</strong>
+              <p class="hint" data-i18n="transcript.approve_hint">Summarization uses the saved revision. Transcription will not be re-run.</p>
+            </div>
+            <button id="summarize" class="primary" type="button" data-i18n="transcript.approve_cta">Confirm &amp; generate minutes</button>
+          </div>
+          <p id="summary-status" class="hint" aria-live="polite"></p>
+        </section>
+
+        <section id="minutes-stage" class="stage" hidden>
+          <div id="stale-banner" class="alert" hidden></div>
+          <div class="stage-head">
+            <div>
+              <p class="eyebrow" data-i18n="minutes.eyebrow">Final result</p>
+              <h3 data-i18n="minutes.title">Minutes</h3>
+            </div>
+            <div class="downloads">
+              <a id="download-md" class="chip" href="#">Download .md</a>
+              <a id="download-json" class="chip" href="#">Download .json</a>
+            </div>
+          </div>
+          <div id="minutes-body" class="minutes"></div>
+        </section>
+      </article>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden role="status"></div>
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
