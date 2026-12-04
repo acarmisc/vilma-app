@@ -193,8 +193,6 @@ def chat_json(messages: list[dict], *, model: str | None = None, max_tokens: int
     _require_key(api_key)
     model = model or default_model
 
-    use_json_mode = os.environ.get("VILMA_JSON_MODE", "").strip().lower() in ("1", "true", "yes", "on")
-
     def _make_payload(with_json_mode: bool) -> dict:
         p: dict[str, Any] = {
             "model": model,
@@ -234,14 +232,13 @@ def chat_json(messages: list[dict], *, model: str | None = None, max_tokens: int
             cost = _number(usage.get("cost"))
         return {"content": content, "usage": usage if isinstance(usage, dict) else {}, "cost_usd": cost}
 
-    if use_json_mode:
-        try:
-            return _do_chat(True)
-        except ProviderError as exc:
-            if exc.status == 400:
-                return _do_chat(False)
-            raise
-    return _do_chat(False)
+    # auto: try JSON mode, fallback if unsupported
+    try:
+        return _do_chat(True)
+    except ProviderError as exc:
+        if exc.status == 400:
+            return _do_chat(False)
+        raise
 
 
 def list_models() -> list[str]:

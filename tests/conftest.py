@@ -17,3 +17,22 @@ os.environ.setdefault("VILMA_STT_MODEL", "")
 os.environ.setdefault("VILMA_CHAT_API_KEY", "")
 os.environ.setdefault("VILMA_CHAT_MODEL", "")
 os.environ.setdefault("VILMA_API_KEY", "")
+os.environ.setdefault("VILMA_CONFIG", str(_TEST_DIR / "nonexistent.yaml"))
+
+import pytest
+from vilma.config import get_config as _get_config
+
+@pytest.fixture(autouse=True)
+def _isolate_config_env():
+    # snapshot vilma-related env that _load_vilma_yaml may mutate directly
+    keys = [k for k in os.environ if k.startswith("VILMA_") or k.startswith("S3_") or k == "OPENAI_API_KEY"]
+    snapshot = {k: os.environ[k] for k in keys}
+    yield
+    # restore snapshot (remove keys added by yaml loader)
+    current_keys = [k for k in os.environ if k.startswith("VILMA_") or k.startswith("S3_") or k == "OPENAI_API_KEY"]
+    for k in current_keys:
+        if k not in snapshot:
+            os.environ.pop(k, None)
+    for k, v in snapshot.items():
+        os.environ[k] = v
+    _get_config.cache_clear()

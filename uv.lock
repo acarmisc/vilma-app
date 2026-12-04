@@ -692,6 +692,9 @@ dependencies = [
 s3 = [
     { name = "boto3" },
 ]
+yaml = [
+    { name = "pyyaml" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -707,9 +710,10 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.28" },
     { name = "pydantic", specifier = ">=2" },
     { name = "python-dotenv", specifier = ">=1" },
+    { name = "pyyaml", marker = "extra == 'yaml'", specifier = ">=6" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.34" },
 ]
-provides-extras = ["s3"]
+provides-extras = ["s3", "yaml"]
 
 [package.metadata.requires-dev]
 dev = [

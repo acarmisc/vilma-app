@@ -20,6 +20,7 @@ dev = ["httpx>=0.28", "pytest>=8.3", "ruff>=0.11"]
 
 [project.optional-dependencies]
 s3 = ["boto3>=1.42"]
+yaml = ["pyyaml>=6"]
 
 [project.scripts]
 vilma = "vilma.cli:main"
