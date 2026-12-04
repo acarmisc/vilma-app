@@ -231,8 +231,31 @@ class Config:
     ui_lang: str
     minutes_lang: str
 
+    # OIDC
+    oidc_issuer: str
+    oidc_client_id: str
+    oidc_client_secret: str
+    oidc_redirect_url: str
+    oidc_scopes: str
+    oidc_allowed_domains: str
+    session_secret: str
+    public_url: str
+    admin_emails: str
+
     # derived / compat
     testing: bool
+
+    @property
+    def oidc_enabled(self) -> bool:
+        return bool(self.oidc_issuer and self.oidc_client_id)
+
+    @property
+    def session_secret_effective(self) -> str:
+        if self.session_secret:
+            return self.session_secret
+        if self.token:
+            return self.token
+        return ""
 
     @property
     def stt_api_key_effective(self) -> str:
@@ -339,5 +362,14 @@ def get_config() -> Config:
         max_concurrent_jobs=_int("VILMA_MAX_CONCURRENT_JOBS", 2),
         ui_lang=os.environ.get("VILMA_UI_LANG", "auto").strip() or "auto",
         minutes_lang=os.environ.get("VILMA_MINUTES_LANG", "auto").strip() or "auto",
+        oidc_issuer=os.environ.get("VILMA_OIDC_ISSUER", "").strip().rstrip("/"),
+        oidc_client_id=os.environ.get("VILMA_OIDC_CLIENT_ID", "").strip(),
+        oidc_client_secret=os.environ.get("VILMA_OIDC_CLIENT_SECRET", "").strip(),
+        oidc_redirect_url=os.environ.get("VILMA_OIDC_REDIRECT_URL", "").strip(),
+        oidc_scopes=os.environ.get("VILMA_OIDC_SCOPES", "openid email profile").strip() or "openid email profile",
+        oidc_allowed_domains=os.environ.get("VILMA_OIDC_ALLOWED_DOMAINS", "").strip(),
+        session_secret=os.environ.get("VILMA_SESSION_SECRET", "").strip(),
+        public_url=os.environ.get("VILMA_PUBLIC_URL", "").strip().rstrip("/"),
+        admin_emails=os.environ.get("VILMA_ADMIN_EMAILS", "").strip(),
         testing=_bool("VILMA_TESTING", False),
     )

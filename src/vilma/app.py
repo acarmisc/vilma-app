@@ -115,13 +115,160 @@ if STATIC_DIR.is_dir():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     @app.get("/")
-    def index():
+    def index(request: Request):
+        try:
+            cfg = get_config()
+            if cfg.oidc_enabled and "text/html" in (request.headers.get("accept") or ""):
+                from vilma.auth import get_current_user
+
+                user = get_current_user(request)
+                if user is None or not user.is_authenticated:
+                    return RedirectResponse(f"/auth/login?next={request.url.path}", status_code=307)
+        except Exception:
+            pass
         return FileResponse(STATIC_DIR / "index.html")
 else:
 
     @app.get("/")
-    def index():
+    def index(request: Request):
         return PlainTextResponse("Vilma — API only (no UI built yet)", status_code=200)
+
+
+# ---------------------------------------------------------------------------
+# Auth routes (OIDC opt-in, mounted even when disabled)
+# ---------------------------------------------------------------------------
+
+
+@app.get("/auth/login")
+def auth_login(request: Request, next: str = "/"):
+    cfg = get_config()
+    if not cfg.oidc_enabled:
+        raise HTTPException(status_code=503, detail="OIDC not configured.")
+    if not next.startswith("/") or next.startswith("//"):
+        next = "/"
+    try:
+        from vilma.oidc import build_login_url, fetch_discovery, gen_pkce_pair, gen_state
+    except ImportError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    discovery = fetch_discovery(cfg.oidc_issuer)
+    state = gen_state()
+    nonce = gen_state()
+    verifier, challenge = gen_pkce_pair()
+    redirect_uri = cfg.oidc_redirect_url or (f"{cfg.public_url}/auth/callback" if cfg.public_url else str(request.url_for("auth_callback")))
+    url = build_login_url(discovery, cfg.oidc_client_id, redirect_uri, state, nonce, challenge, cfg.oidc_scopes)
+    try:
+        from vilma.auth import _state_serializer
+
+        state_data = _state_serializer().dumps({"state": state, "nonce": nonce, "verifier": verifier, "next": next})
+    except Exception:
+        state_data = state
+    resp = RedirectResponse(url, status_code=302)
+    resp.set_cookie("vilma_oauth_state", state_data, max_age=600, httponly=True, samesite="lax", path="/")
+    return resp
+
+
+@app.get("/auth/callback", name="auth_callback")
+def auth_callback(request: Request, code: str = "", state: str = ""):
+    cfg = get_config()
+    if not cfg.oidc_enabled:
+        raise HTTPException(status_code=503, detail="OIDC not configured.")
+    raw_state = request.cookies.get("vilma_oauth_state", "")
+    if not raw_state or not state or not code:
+        raise HTTPException(status_code=400, detail="Missing OAuth state or code.")
+    try:
+        from vilma.auth import _state_serializer
+
+        saved = _state_serializer().loads(raw_state, max_age=600)
+        if saved.get("state") != state:
+            raise HTTPException(status_code=400, detail="Invalid OAuth state.")
+        verifier = saved.get("verifier", "")
+        nonce = saved.get("nonce", "")
+        next_url = saved.get("next", "/")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid OAuth state.") from None
+    if not next_url.startswith("/") or next_url.startswith("//"):
+        next_url = "/"
+    try:
+        from vilma.oidc import exchange_code, fetch_discovery
+    except ImportError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    discovery = fetch_discovery(cfg.oidc_issuer)
+    redirect_uri = cfg.oidc_redirect_url or (f"{cfg.public_url}/auth/callback" if cfg.public_url else str(request.url_for("auth_callback")))
+    tokens = exchange_code(discovery.token_endpoint, cfg.oidc_client_id, cfg.oidc_client_secret, code, verifier, redirect_uri)
+    id_token = tokens.get("id_token", "")
+    if not id_token:
+        raise HTTPException(status_code=502, detail="IdP did not return id_token.")
+    try:
+        from vilma.oidc import fetch_jwks, verify_id_token
+
+        jwks = fetch_jwks(discovery.jwks_uri)
+        claims = verify_id_token(id_token, cfg.oidc_issuer, cfg.oidc_client_id, jwks)
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail=f"Token verification failed: {exc}") from None
+    if claims.get("nonce") and claims["nonce"] != nonce:
+        raise HTTPException(status_code=401, detail="Invalid nonce.")
+    email = claims.get("email", "")
+    if cfg.oidc_allowed_domains:
+        from vilma.auth import _email_allowed
+
+        if not _email_allowed(email):
+            raise HTTPException(status_code=403, detail="Email domain not allowed.")
+    from vilma.auth import set_session
+
+    session_data = {
+        "sub": claims.get("sub", ""),
+        "email": email,
+        "name": claims.get("name", "") or claims.get("preferred_username", ""),
+        "groups": claims.get("groups") or claims.get("roles") or [],
+    }
+    resp = RedirectResponse(next_url, status_code=302)
+    set_session(resp, session_data)
+    resp.delete_cookie("vilma_oauth_state", path="/")
+    return resp
+
+
+@app.api_route("/auth/logout", methods=["GET", "POST"])
+def auth_logout(request: Request):
+    from vilma.auth import clear_session
+
+    cfg = get_config()
+    resp = RedirectResponse("/", status_code=302)
+    clear_session(resp)
+    resp.delete_cookie("vilma_oauth_state", path="/")
+    if cfg.oidc_enabled:
+        try:
+            from vilma.oidc import fetch_discovery
+
+            disc = fetch_discovery(cfg.oidc_issuer)
+            if disc.end_session_endpoint:
+                import urllib.parse
+
+                params = {"post_logout_redirect_uri": cfg.public_url or str(request.base_url).rstrip("/")}
+                resp = RedirectResponse(disc.end_session_endpoint + "?" + urllib.parse.urlencode(params), status_code=302)
+                clear_session(resp)
+        except Exception:
+            pass
+    return resp
+
+
+@app.get("/api/me")
+def api_me(request: Request):
+    from vilma.auth import get_current_user
+
+    user = get_current_user(request)
+    if user is None or not user.is_authenticated:
+        raise HTTPException(status_code=401, detail="Not authenticated.")
+    return {
+        "sub": user.sub,
+        "email": user.email,
+        "name": user.name,
+        "display_name": user.display_name,
+        "groups": user.groups or [],
+        "provider": user.provider,
+        "is_admin": user.is_admin,
+    }
 
 
 # ---------------------------------------------------------------------------
