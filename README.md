@@ -34,9 +34,10 @@ All settings via `VILMA_*` environment variables (or `.env`). See `.env.example`
 | `VILMA_HOST` | `127.0.0.1` | Bind host |
 | `VILMA_PORT` | `8765` | Bind port |
 | `VILMA_DATA_DIR` | `./data` | Data directory (DB + local storage) |
-| `VILMA_TOKEN` | _(empty)_ | Bearer token for `Authorization: Bearer …` — required when `VILMA_HOST` is not loopback (auto-generated if missing) |
+| `VILMA_TOKEN` | _(empty)_ | Bearer token for `Authorization: Bearer …` — required when `VILMA_HOST` is not loopback (auto-generated if missing, disabled when OIDC is on) |
+| `VILMA_STORAGE_URL` | _(empty)_ | Single-URL S3: `s3://AK:SK@host:9000/bucket?prefix=runs&region=eu` (see `.env.example`) |
 | `VILMA_STORAGE` | `local` | `local` or `s3` |
-| `S3_BUCKET` | _(empty)_ | S3 bucket (when `VILMA_STORAGE=s3`) |
+| `S3_BUCKET` | _(empty)_ | Legacy S3 bucket (fallback when `VILMA_STORAGE_URL` not set) |
 | `S3_PREFIX` | `runs` | Key prefix |
 | `S3_ENDPOINT_URL` | _(empty)_ | Custom S3 endpoint (MinIO, R2, etc.) |
 | `S3_REGION` | `auto` | S3 region |
@@ -56,8 +57,18 @@ All settings via `VILMA_*` environment variables (or `.env`). See `.env.example`
 | `VILMA_MAX_CONCURRENT_JOBS` | `2` | Max concurrent transcription/summary jobs |
 | `VILMA_UI_LANG` | `auto` | UI language |
 | `VILMA_MINUTES_LANG` | `auto` | Minutes output language |
+| `VILMA_CONFIG` | _(empty)_ | Path to `vilma.yaml` (also auto-discovers `./vilma.yaml`, etc.; requires `pip install vilma[yaml]`) |
+| `VILMA_OIDC_ISSUER` | _(empty)_ | OIDC issuer URL — set with `VILMA_OIDC_CLIENT_ID` to enable login |
+| `VILMA_OIDC_CLIENT_ID` | _(empty)_ | OIDC client ID |
+| `VILMA_OIDC_CLIENT_SECRET` | _(empty)_ | OIDC client secret (omit for public client + PKCE) |
+| `VILMA_OIDC_REDIRECT_URL` | _(empty)_ | OIDC redirect URL (defaults to `{VILMA_PUBLIC_URL}/auth/callback`) |
+| `VILMA_OIDC_SCOPES` | `openid email profile` | OIDC scopes |
+| `VILMA_OIDC_ALLOWED_DOMAINS` | _(empty)_ | CSV of allowed email domains |
+| `VILMA_PUBLIC_URL` | _(empty)_ | Public URL of Vilma (for OIDC redirects) |
+| `VILMA_ADMIN_EMAILS` | _(empty)_ | CSV of admin emails |
+| `VILMA_SESSION_SECRET` | _(empty)_ | Session cookie signing secret (auto-derived from `VILMA_TOKEN` if not set) |
 
-Provider keys can point to any OpenAI-compatible endpoint (OpenRouter, OpenAI, Groq, etc.).
+Provider keys can point to any OpenAI-compatible endpoint (OpenRouter, OpenAI, Groq, etc.). OIDC works with Keycloak, Auth0, Entra, or any OIDC provider.
 
 ## Usage
 
@@ -80,7 +91,7 @@ API docs are served at `GET /` (web UI) and `GET /api/status`, `GET /api/preflig
 - `GET /api/runs/{id}/transcript.json`, `GET /api/runs/{id}/transcript.txt`, `GET /api/runs/{id}/transcript.srt`, `GET /api/runs/{id}/transcript.vtt`
 - `GET /api/runs/{id}/media` (local: FileResponse with Range; S3: redirect to presigned URL)
 
-Authentication: `Authorization: Bearer <VILMA_TOKEN>` on all `/api/*` except `/`, `/healthz`, `/api/status` (loopback bypasses auth).
+Authentication: `Authorization: Bearer <VILMA_TOKEN>` on all `/api/*` except `/`, `/healthz`, `/api/status` (loopback bypasses auth); when OIDC is configured (`VILMA_OIDC_ISSUER`+`VILMA_OIDC_CLIENT_ID`), OIDC session/Bearer JWT is used instead — see `.env.example`. `GET /api/me` returns the current user; `GET /auth/login`, `/auth/callback`, `/auth/logout` handle the OIDC flow.
 
 ## Architecture
 
@@ -95,7 +106,7 @@ vilma/
   transcripts.py transcript normalization
   summarizer.py  chunked summarization + markdown
   jobs.py       in-process job runner (STT + summary)
-  auth.py       Bearer token / loopback bypass
+  auth.py       Bearer token / OIDC session (cookies, allowlist)
   obs.py        health checks
   cli.py        vilma serve / version
   static/       vanilla JS UI
